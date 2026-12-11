@@ -1,4 +1,3 @@
-
 #!/data/data/com.termux/files/usr/bin/bash
 
 # ==========================================
@@ -17,12 +16,6 @@ echo "=================================="
 echo "       TERMUX SETUP"
 echo "=================================="
 
-# Comprobar conexión
-command -v curl >/dev/null 2>&1 || {
-    echo "curl no está instalado."
-    exit 1
-}
-
 # 1. Actualización
 echo "[1/7] Actualizando paquetes..."
 pkg update -y
@@ -30,10 +23,23 @@ pkg upgrade -y
 
 # 2. Instalar herramientas
 echo "[2/7] Instalando herramientas..."
-pkg install -y openssh termux-api atuin curl
+
+PACKAGES=(
+    openssh
+    termux-api
+    atuin
+    curl
+    fastfetch
+    nano
+    htop
+    tmux
+)
+
+pkg install -y "${PACKAGES[@]}"
 
 # 3. Contraseña SSH
 echo "[3/7] Configuración SSH"
+
 read -r -p "¿Configurar contraseña SSH? [s/N]: " answer
 
 if [[ "$answer" =~ ^[sS]$ ]]; then
@@ -42,9 +48,9 @@ fi
 
 # 4. Preparar SSH
 echo "[4/7] Preparando SSH..."
+
 ssh-keygen -A
 
-# Evitar iniciar dos servidores
 if ! pgrep -x sshd >/dev/null 2>&1; then
     sshd
 fi
