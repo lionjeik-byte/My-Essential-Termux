@@ -7,6 +7,7 @@
 
 set -Eeuo pipefail
 
+# Comprobar que se ejecuta en Termux
 if [[ ! -d /data/data/com.termux/files/usr ]]; then
     echo "Este instalador requiere Termux."
     exit 1
@@ -18,6 +19,7 @@ echo "=================================="
 
 # 1. Actualización
 echo "[1/7] Actualizando paquetes..."
+
 pkg update -y
 pkg upgrade -y
 
@@ -49,14 +51,17 @@ fi
 # 4. Preparar SSH
 echo "[4/7] Preparando SSH..."
 
+# Genera únicamente las host keys que falten
 ssh-keygen -A
 
+# Iniciar SSH si todavía no está ejecutándose
 if ! pgrep -x sshd >/dev/null 2>&1; then
     sshd
 fi
 
 # 5. Almacenamiento
 echo "[5/7] Solicitando permiso de almacenamiento..."
+
 termux-setup-storage || true
 
 # 6. Atuin
@@ -92,5 +97,6 @@ echo ""
 echo "=================================="
 echo "       INSTALACION COMPLETA"
 echo "=================================="
+
 echo "Reinicia Termux para cargar Atuin."
 echo "Recuerda instalar la app Termux:API."
